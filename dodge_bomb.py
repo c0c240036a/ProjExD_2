@@ -2,6 +2,7 @@ import os
 import random
 import sys
 import pygame as pg
+import time
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -50,7 +51,7 @@ def main():
                 return
         
         if kk_rct.colliderect(bb_rct):
-            print("ゲームオーバー")
+            gameover(screen)
             return #ゲームオーバー
         screen.blit(bg_img, [0, 0])
 
@@ -88,7 +89,60 @@ def main():
         pg.display.update()
         tmr += 1
         clock.tick(50)
-#def gameover(screen: pg.Surface) -> None
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20 * r, 20 * r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+    bb_imgs, bb_accs = init_bb_imgs()  
+    bb_rct = bb_imgs[0].get_rect()  
+    bb_rct.centerx = random.randint(0, WIDTH)  
+    bb_rct.centery = random.randint(0, HEIGHT) 
+    vx, vy = +5, +5  
+    
+    avx = vx * bb_accs[min(tmr // 500, 9)]
+    avy = vy * bb_accs[min(tmr // 500, 9)]
+    bb_img = bb_imgs[min(tmr // 500, 9)]
+    bb_rct.width = bb_img.get_rect().width
+    bb_rct.height = bb_img.get_rect().height
+
+    bb_rct.move_ip(avx, avy)  
+    yoko, tate = check_bound(bb_rct)
+    if not yoko:  
+        vx *= -1  
+    if not tate:  
+        vy *= -1  
+
+    screen.blit(bb_img, bb_rct)  
+
+
+def gameover(screen: pg.Surface) -> None:
+    bo_img = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(bo_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
+    bo_img.set_alpha(200)
+
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+
+    kk_cry_img = pg.image.load("fig/8.png")
+    kk_cry_rct_left = kk_cry_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
+    kk_cry_rct_right = kk_cry_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
+
+    screen.blit(bo_img, [0, 0])
+    screen.blit(txt, txt_rct)
+    screen.blit(kk_cry_img, kk_cry_rct_left)
+    screen.blit(kk_cry_img, kk_cry_rct_right)
+    
+
+    pg.display.update()
+    time.sleep(5)
+
+     
 if __name__ == "__main__":
     pg.init()
     main()
