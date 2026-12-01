@@ -28,6 +28,42 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20 * r, 20 * r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー時に画面を暗転させ、「Game Over」の文字列と
+    泣いているこうかとんの画像をに5秒間表示する関数
+    引数：screen ：描画対象の画面Surface
+    戻り値：なし
+    """
+    bo_img = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(bo_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
+    bo_img.set_alpha(200)
+
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+
+    kk_cry_img = pg.image.load("fig/8.png")
+    kk_cry_rct_left = kk_cry_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
+    kk_cry_rct_right = kk_cry_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
+
+    screen.blit(bo_img, [0, 0])
+    screen.blit(txt, txt_rct)
+    screen.blit(kk_cry_img, kk_cry_rct_left)
+    screen.blit(kk_cry_img, kk_cry_rct_right)
+    
+    pg.display.update()
+    time.sleep(5)
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -97,40 +133,6 @@ def main():
         tmr += 1
         clock.tick(50)
 
-
-def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
-    bb_imgs = []
-    for r in range(1, 11):
-        bb_img = pg.Surface((20 * r, 20 * r))
-        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
-        bb_img.set_colorkey((0, 0, 0))
-        bb_imgs.append(bb_img)
-    bb_accs = [a for a in range(1, 11)]
-    return bb_imgs, bb_accs
-          
-
-
-def gameover(screen: pg.Surface) -> None:
-    bo_img = pg.Surface((WIDTH, HEIGHT))
-    pg.draw.rect(bo_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
-    bo_img.set_alpha(200)
-
-    fonto = pg.font.Font(None, 80)
-    txt = fonto.render("Game Over", True, (255, 255, 255))
-    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-
-    kk_cry_img = pg.image.load("fig/8.png")
-    kk_cry_rct_left = kk_cry_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
-    kk_cry_rct_right = kk_cry_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
-
-    screen.blit(bo_img, [0, 0])
-    screen.blit(txt, txt_rct)
-    screen.blit(kk_cry_img, kk_cry_rct_left)
-    screen.blit(kk_cry_img, kk_cry_rct_right)
-    
-
-    pg.display.update()
-    time.sleep(5)
 
      
 if __name__ == "__main__":
