@@ -52,8 +52,9 @@ def main():
         if kk_rct.colliderect(bb_rct):
             print("ゲームオーバー")
             return #ゲームオーバー
-        screen.i(bg_img, [0, 0]) 
+        screen.blit(bg_img, [0, 0])
 
+        
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
@@ -87,8 +88,7 @@ def main():
         pg.display.update()
         tmr += 1
         clock.tick(50)
-
-
+#def gameover(screen: pg.Surface) -> None
 if __name__ == "__main__":
     pg.init()
     main()
